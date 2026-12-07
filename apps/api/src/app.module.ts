@@ -16,6 +16,8 @@ import { EvidenceModule } from './modules/evidence/evidence.module';
 import { AuditsModule } from './modules/audits/audits.module';
 import { FindingsModule } from './modules/findings/findings.module';
 import { TasksModule } from './modules/tasks/tasks.module';
+import { ProjectsModule } from './modules/projects/projects.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 
@@ -39,6 +41,8 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
     AuditsModule,
     FindingsModule,
     TasksModule,
+    ProjectsModule,
+    ChatModule,
     SettingsModule,
     DashboardModule,
   ],

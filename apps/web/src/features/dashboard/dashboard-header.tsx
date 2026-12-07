@@ -3,8 +3,8 @@
 import { Search, UserRound } from "lucide-react"
 import type { ReactNode } from "react"
 
-export function DashboardHeader({ organizationName, userEmail, title = "Dashboard", description, headerActions }: { organizationName: string; userEmail?: string; title?: string; description?: string; headerActions?: ReactNode }) {
-  const firstName = userEmail?.split("@")[0]?.split(/[._-]/)[0] || "Usman"
+export function DashboardHeader({ organizationName, userEmail, displayName, title = "Dashboard", description, headerActions }: { organizationName: string; userEmail?: string; displayName?: string | null; title?: string; description?: string; headerActions?: ReactNode }) {
+  const firstName = displayName?.trim().split(" ")[0] || userEmail?.split("@")[0]?.split(/[._-]/)[0] || "there"
   const initials = firstName.slice(0, 2).toUpperCase()
 
   return (

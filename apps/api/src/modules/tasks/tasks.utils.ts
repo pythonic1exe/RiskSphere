@@ -9,7 +9,8 @@ export function taskSummaryWindow(now = new Date()) {
 export function canTransitionTask(current: TaskStatus | string, next: TaskStatus | string): boolean {
   const transitions: Record<string, string[]> = {
     TODO: ['IN_PROGRESS', 'BLOCKED', 'CANCELLED'],
-    IN_PROGRESS: ['BLOCKED', 'DONE', 'CANCELLED'],
+    IN_PROGRESS: ['BLOCKED', 'REVIEW', 'DONE', 'CANCELLED'],
+    REVIEW: ['IN_PROGRESS', 'BLOCKED', 'DONE', 'CANCELLED'],
     BLOCKED: ['IN_PROGRESS', 'CANCELLED'],
     DONE: ['TODO'],
     CANCELLED: [],
@@ -32,7 +33,7 @@ export function taskCompletionSummary(tasks: Array<{ status: string }>) {
   return {
     total: active.length,
     todo: count('TODO'),
-    inProgress: count('IN_PROGRESS'),
+    inProgress: count('IN_PROGRESS') + count('REVIEW'),
     blocked: count('BLOCKED'),
     done: count('DONE'),
     cancelled: count('CANCELLED'),
@@ -42,5 +43,5 @@ export function taskCompletionSummary(tasks: Array<{ status: string }>) {
 
 export function taskDueSoonState(task: { status: string; dueDate: Date | null }, now = new Date()) {
   const { from, to } = taskSummaryWindow(now);
-  return ['TODO', 'IN_PROGRESS', 'BLOCKED'].includes(task.status) && Boolean(task.dueDate && task.dueDate >= from && task.dueDate <= to);
+  return ['TODO', 'IN_PROGRESS', 'REVIEW', 'BLOCKED'].includes(task.status) && Boolean(task.dueDate && task.dueDate >= from && task.dueDate <= to);
 }

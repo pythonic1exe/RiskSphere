@@ -30,7 +30,7 @@ function SelectScrollDownButton({ className, ...props }: React.ComponentProps<ty
 
 function MorphNativeSelect({ value, onChange, children, className, "aria-label": ariaLabel, disabled }: { value: string; onChange: (value: string) => void; children: React.ReactNode; className?: string; "aria-label"?: string; disabled?: boolean }) {
   const items = React.Children.toArray(children).filter(React.isValidElement).map((child) => { const props = child.props as { value?: string; children?: React.ReactNode }; return { value: String(props.value ?? ""), label: props.children } })
-  return <MorphSelect value={value} onValueChange={(next) => next && onChange(next)} disabled={disabled}><MorphSelectTrigger aria-label={ariaLabel} className={className}><MorphSelectValue /></MorphSelectTrigger><MorphSelectContent>{items.map((item) => <MorphSelectItem key={item.value} value={item.value}>{item.label}</MorphSelectItem>)}</MorphSelectContent></MorphSelect>
+  return <MorphSelect items={items} value={value} onValueChange={(next) => next && onChange(next)} disabled={disabled}><MorphSelectTrigger aria-label={ariaLabel} className={className}><MorphSelectValue /></MorphSelectTrigger><MorphSelectContent>{items.map((item) => <MorphSelectItem key={item.value} value={item.value}>{item.label}</MorphSelectItem>)}</MorphSelectContent></MorphSelect>
 }
 
 export { MorphNativeSelect, MorphSelect, MorphSelectContent, MorphSelectItem, MorphSelectTrigger, MorphSelectValue }

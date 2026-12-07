@@ -1,8 +1,9 @@
 import { apiRequest } from '@/features/auth/auth-client';
 
-export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'BLOCKED' | 'DONE' | 'CANCELLED';
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'REVIEW' | 'BLOCKED' | 'DONE' | 'CANCELLED';
+export type TaskType = 'TASK' | 'BUG' | 'IMPROVEMENT';
 export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-export type TaskSourceType = 'MANUAL' | 'FINDING';
+export type TaskSourceType = 'MANUAL' | 'FINDING' | 'CHAT';
 export type TaskActivityType =
   | 'CREATED'
   | 'UPDATED'
@@ -16,7 +17,14 @@ export type TaskActivityType =
   | 'UNBLOCKED'
   | 'COMPLETED'
   | 'REOPENED'
-  | 'CANCELLED';
+  | 'CANCELLED'
+  | 'REVIEW_REQUESTED'
+  | 'STATUS_CHANGED'
+  | 'MOVED'
+  | 'LABELS_CHANGED'
+  | 'TYPE_CHANGED'
+  | 'LINKED'
+  | 'UNLINKED';
 
 export type TaskAssignee = { membershipId: string; name: string } | null;
 export type TaskSource = {
@@ -38,6 +46,14 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   sourceType: TaskSourceType;
+  type: TaskType;
+  labels: string[];
+  projectId: string | null;
+  project: { id: string; key: string; name: string } | null;
+  ticketKey: string | null;
+  sourceChannelId: string | null;
+  sourceMessageId: string | null;
+  permissions: { canEdit: boolean; canManage: boolean } | null;
   assigneeMembershipId: string | null;
   assignee: TaskAssignee;
   dueDate: string | null;
@@ -96,6 +112,9 @@ export type TaskListParams = {
   assigneeMembershipId?: string;
   sourceType?: TaskSourceType;
   findingId?: string;
+  projectId?: string;
+  type?: TaskType;
+  label?: string;
   overdue?: boolean;
   assignedToMe?: boolean;
   dueBefore?: string;

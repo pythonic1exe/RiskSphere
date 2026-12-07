@@ -1,8 +1,8 @@
 import { taskCompletionSummary, taskDueSoonState, taskOverdueState } from './tasks.utils';
 
-function memberSummary(member: any) { return member ? { membershipId: member.id, name: member.user?.email ?? member.id } : null; }
+function memberSummary(member: any) { return member ? { membershipId: member.id, name: member.user?.displayName || member.user?.email || member.id } : null; }
 
-export function mapTask(task: any, now = new Date()) {
+export function mapTask(task: any, now = new Date(), permissions?: { canEdit: boolean; canManage: boolean }) {
   return {
     id: task.id,
     organizationId: task.organizationId,
@@ -12,6 +12,14 @@ export function mapTask(task: any, now = new Date()) {
     status: task.status,
     priority: task.priority,
     sourceType: task.sourceType,
+    type: task.type ?? 'TASK',
+    labels: task.labels ?? [],
+    projectId: task.projectId ?? null,
+    project: task.project ? { id: task.project.id, key: task.project.key, name: task.project.name } : null,
+    ticketKey: task.project && task.ticketSeq ? `${task.project.key}-${task.ticketSeq}` : null,
+    sourceChannelId: task.sourceChannelId ?? null,
+    sourceMessageId: task.sourceMessageId ?? null,
+    permissions: permissions ?? null,
     assigneeMembershipId: task.assigneeMembershipId,
     assignee: memberSummary(task.assigneeMembership),
     dueDate: task.dueDate,

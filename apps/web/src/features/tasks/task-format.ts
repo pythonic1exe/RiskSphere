@@ -3,6 +3,7 @@ import type { Task, TaskPriority, TaskStatus } from './task-api';
 export const taskStatusLabel: Record<TaskStatus, string> = {
   TODO: 'To do',
   IN_PROGRESS: 'In progress',
+  REVIEW: 'Review',
   BLOCKED: 'Blocked',
   DONE: 'Done',
   CANCELLED: 'Cancelled',
@@ -44,6 +45,7 @@ export function taskActionAllowed(
     {
       TODO: ['start', 'block', 'cancel'],
       IN_PROGRESS: ['block', 'complete', 'cancel'],
+      REVIEW: ['block', 'complete', 'cancel'],
       BLOCKED: ['start', 'unblock', 'cancel'],
       DONE: ['reopen'],
       CANCELLED: [],
