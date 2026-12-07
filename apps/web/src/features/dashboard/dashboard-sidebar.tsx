@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useRef, useState, type MouseEvent } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { motion, useReducedMotion } from "motion/react"
 import { LogOut } from "lucide-react"
 
@@ -13,32 +13,38 @@ const expandedWidth = 236
 const collapsedItemWidth = 40
 const expandedItemWidth = expandedWidth - 48
 
+// Pages each render their own shell, so the sidebar is rebuilt on every navigation. Remember the state so it does not
+// snap shut (and replay its text animation) while the pointer is still resting on it.
+let persistedExpanded = false
+export const getPersistedSidebarExpanded = () => persistedExpanded
+
 export function DashboardSidebar({ onLogout, onExpandedChange }: { onLogout: () => Promise<void>; onExpandedChange?: (expanded: boolean) => void }) {
   const pathname = usePathname()
-  const router = useRouter()
   const reducedMotion = useReducedMotion()
-  const [expanded, setExpanded] = useState(false)
-  const navigationTimer = useRef<number | null>(null)
-
-  useEffect(() => () => {
-    if (navigationTimer.current !== null) window.clearTimeout(navigationTimer.current)
-  }, [])
+  const [expanded, setExpanded] = useState(persistedExpanded)
+  const panel = useRef<HTMLElement | null>(null)
 
   function setSidebarExpanded(nextExpanded: boolean) {
+    persistedExpanded = nextExpanded
     setExpanded(nextExpanded)
     onExpandedChange?.(nextExpanded)
   }
 
-  function handleNavigation(event: MouseEvent<HTMLElement>, href: string) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || href === pathname) return
-    event.preventDefault()
-    setSidebarExpanded(false)
-    navigationTimer.current = window.setTimeout(() => router.push(href), reducedMotion ? 0 : 220)
-  }
+  // The remembered state is trusted on mount (the browser has not recomputed :hover for the new element yet).
+  // If the pointer actually left while the page was loading, collapse once things have settled.
+  useEffect(() => {
+    if (!persistedExpanded) return
+    const timer = globalThis.setTimeout(() => {
+      const el = panel.current
+      if (el && !el.matches(":hover") && !el.contains(globalThis.document.activeElement)) setSidebarExpanded(false)
+    }, 400)
+    return () => globalThis.clearTimeout(timer)
+  }, [])
 
   return (
     <aside className={`relative z-30 h-screen w-full shrink-0 bg-bg-base transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:fixed lg:left-0 lg:top-0 ${expanded ? "lg:w-[236px]" : "lg:w-[88px]"}`}>
       <motion.aside
+        ref={panel}
         className="absolute inset-y-0 left-0 hidden w-full flex-col overflow-hidden bg-bg-base shadow-[18px_0_40px_rgba(7,11,20,0.16)] lg:flex"
         initial={false}
         onMouseEnter={() => setSidebarExpanded(true)}
@@ -65,7 +71,7 @@ export function DashboardSidebar({ onLogout, onExpandedChange }: { onLogout: () 
                 const Icon = item.icon
                 return (
                   <motion.div key={item.href} className="overflow-hidden" animate={{ width: expanded ? expandedItemWidth : collapsedItemWidth }} {...(reducedMotion ? {} : { whileHover: { x: 3 }, whileTap: { scale: 0.985 } })} transition={{ duration: reducedMotion ? 0 : 0.21, ease: [0.22, 1, 0.36, 1] }}>
-                    <Link href={item.href} onClick={(event) => handleNavigation(event, item.href)} aria-label={item.label} aria-current={active ? "page" : undefined} className={`flex h-10 w-full items-center gap-3 overflow-hidden rounded-xl px-0 transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${active ? "bg-primary-muted text-text-primary shadow-[0_0_18px_rgba(96,165,250,0.08)]" : "text-text-muted hover:bg-bg-hover/70 hover:text-text-primary"}`}>
+                    <Link href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined} className={`flex h-10 w-full items-center gap-3 overflow-hidden rounded-xl px-0 transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 ${active ? "bg-primary-muted text-text-primary shadow-[0_0_18px_rgba(96,165,250,0.08)]" : "text-text-muted hover:bg-bg-hover/70 hover:text-text-primary"}`}>
                       <span className="flex size-10 shrink-0 items-center justify-center"><Icon className="size-[18px]" strokeWidth={1.8} /></span>
                       <motion.span aria-hidden={!expanded} animate={{ width: expanded ? 110 : 0, opacity: expanded ? 1 : 0, x: expanded ? 0 : -8 }} transition={{ duration: reducedMotion ? 0 : 0.16, delay: expanded ? 0.06 : 0 }} className="block shrink-0 overflow-hidden whitespace-nowrap text-xs font-medium">{item.label}</motion.span>
                     </Link>

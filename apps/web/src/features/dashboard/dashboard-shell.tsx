@@ -5,13 +5,13 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import { DashboardHeader } from "./dashboard-header"
-import { DashboardSidebar } from "./dashboard-sidebar"
+import { DashboardSidebar, getPersistedSidebarExpanded } from "./dashboard-sidebar"
 import { useAuth } from "@/features/auth/auth-provider"
 
 export function DashboardShell({ organizationName, userEmail, title, description, headerActions, fullBleed, children }: { fullBleed?: boolean; organizationName: string; userEmail?: string; title?: string; description?: string; headerActions?: ReactNode; children: ReactNode }) {
   const router = useRouter()
   const { logout, user } = useAuth()
-  const [sidebarExpanded, setSidebarExpanded] = useState(false)
+  const [sidebarExpanded, setSidebarExpanded] = useState(getPersistedSidebarExpanded)
 
   async function handleLogout() {
     await logout()
